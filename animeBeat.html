@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimeBeat - Yoga Theme Video Editor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); color: #fff; height: 100vh; overflow: hidden; }
+        .app-container { display: flex; flex-direction: column; height: 100vh; }
+        
+        /* Header */
+        .app-header { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(10px); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ff4757; }
+        .logo { display: flex; align-items: center; gap: 15px; }
+        .logo i { font-size: 28px; color: #ff4757; }
+        .logo h1 { font-size: 28px; font-weight: 700; background: linear-gradient(45deg, #ff4757, #ff6b81); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .logo span { color: #00d2ff; }
+        .beta-tag { background: #00d2ff; color: #000; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .user-actions { display: flex; gap: 15px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 25px; font-family: 'Poppins', sans-serif; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; }
+        .btn-login { background: rgba(255, 255, 255, 0.1); color: white; border: 1px solid rgba(255, 255, 255, 0.2); }
+        .btn-upgrade { background: linear-gradient(45deg, #ffd700, #ff9500); color: #000; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); }
+        
+        /* Language Selector */
+        .lang-selector { display: flex; gap: 10px; margin-left: 20px; }
+        .lang-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: white; padding: 5px 15px; border-radius: 20px; cursor: pointer; font-size: 12px; transition: all 0.3s ease; }
+        .lang-btn.active { background: #00d2ff; color: #000; }
+        
+        /* Main Content */
+        .main-content { display: flex; flex: 1; overflow: hidden; }
+        
+        /* Left Panel */
+        .left-panel { width: 350px; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); border-right: 1px solid rgba(255, 255, 255, 0.1); padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+        .search-box { position: relative; display: flex; align-items: center; }
+        .search-box i { position: absolute; left: 15px; color: #888; }
+        .search-box input { width: 100%; padding: 12px 45px 12px 45px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 25px; color: white; font-family: 'Poppins', sans-serif; }
+        .btn-search { position: absolute; right: 10px; background: none; border: none; color: #888; cursor: pointer; }
+        .library-header { display: flex; justify-content: space-between; align-items: center; }
+        .library-header h3 { font-size: 18px; display: flex; align-items: center; gap: 10px; }
+        .filter-tags { display: flex; gap: 8px; }
+        .tag { padding: 5px 12px; background: rgba(255, 255, 255, 0.1); border-radius: 15px; font-size: 12px; cursor: pointer; transition: all 0.3s ease; }
+        .tag.active { background: #ff4757; color: white; }
+        .music-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .music-item { background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 15px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: all 0.3s ease; border: 1px solid transparent; }
+        .music-item:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 71, 87, 0.3); }
+        .music-item.selected { background: rgba(255, 71, 87, 0.2); border-color: #ff4757; }
+        .music-thumbnail { position: relative; width: 60px; height: 60px; border-radius: 8px; overflow: hidden; }
+        .music-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+        .play-preview { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); border: none; color: white; opacity: 0; transition: opacity 0.3s ease; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .music-thumbnail:hover .play-preview { opacity: 1; }
+        .music-info { flex: 1; }
+        .music-title { font-size: 14px; font-weight: 600; margin-bottom: 5px; color: white; }
+        .music-anime { font-size: 12px; color: #00d2ff; margin-bottom: 3px; }
+        .music-artist { font-size: 11px; color: #aaa; margin-bottom: 5px; }
+        .music-tags { display: flex; gap: 8px; font-size: 10px; }
+        .music-tag { background: rgba(0, 210, 255, 0.2); color: #00d2ff; padding: 2px 8px; border-radius: 10px; }
+        .music-duration { color: #888; }
+        .btn-select { background: none; border: none; color: #ff4757; font-size: 20px; cursor: pointer; transition: transform 0.3s ease; }
+        .btn-select:hover { transform: scale(1.2); }
+        .current-track { background: rgba(0, 0, 0, 0.7); border-radius: 10px; padding: 15px; border: 2px solid #ff4757; }
+        .track-info { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .track-info img { width: 50px; height: 50px; border-radius: 8px; }
+        .track-info h4 { font-size: 16px; margin-bottom: 5px; }
+        .track-info p { font-size: 12px; color: #aaa; }
+        .btn-add { width: 100%; padding: 12px; background: linear-gradient(45deg, #ff4757, #ff6b81); color: white; border: none; border-radius: 8px; font-family: 'Poppins', sans-serif; font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: all 0.3s ease; }
+        .btn-add:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4); }
+        .btn-add:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        
+        /* Center Panel */
+        .center-panel { flex: 1; display: flex; flex-direction: column; padding: 20px; gap: 20px; }
+        .video-preview { height: 50%; background: rgba(0, 0, 0, 0.7); border-radius: 15px; overflow: hidden; border: 2px solid rgba(255, 255, 255, 0.1); }
+        .preview-container { position: relative; width: 100%; height: 100%; }
+        #videoPreview { width: 100%; height: 100%; object-fit: contain; background: #000; }
+        .preview-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.8)); padding: 20px; }
+        .preview-controls { display: flex; justify-content: center; align-items: center; gap: 20px; }
+        .btn-control { background: rgba(255, 255, 255, 0.2); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; }
+        .btn-control:hover { background: #ff4757; transform: scale(1.1); }
+        .time-display { font-family: 'Roboto Mono', monospace; font-size: 14px; color: white; }
+        .editor-timeline { flex: 1; background: rgba(0, 0, 0, 0.5); border-radius: 15px; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .timeline-header { display: flex; justify-content: space-between; align-items: center; }
+        .timeline-header h3 { font-size: 18px; display: flex; align-items: center; gap: 10px; }
+        .timeline-actions { display: flex; gap: 10px; }
+        .btn-timeline { padding: 8px 15px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px; color: white; font-family: 'Poppins', sans-serif; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.3s ease; }
+        .btn-timeline:hover { background: rgba(255, 71, 87, 0.3); border-color: #ff4757; }
+        .timeline-container { flex: 1; background: rgba(0, 0, 0, 0.3); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+        .track { display: flex; height: 60px; background: rgba(255, 255, 255, 0.05); border-radius: 8px; overflow: hidden; }
+        .track-label { width: 80px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; background: rgba(0, 0, 0, 0.3); color: #aaa; }
+        .track-content { flex: 1; position: relative; padding: 10px; }
+        .audio-track .track-label { color: #00d2ff; }
+        .video-track .track-label { color: #ff4757; }
+        .text-track .track-label { color: #ffd700; }
+        .clip { position: absolute; height: 40px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 5px; padding: 5px 10px; display: flex; align-items: center; gap: 10px; cursor: move; user-select: none; transition: all 0.3s ease; }
+        .clip:hover { background: rgba(255, 255, 255, 0.15); }
+        .audio-clip { background: linear-gradient(45deg, rgba(0, 210, 255, 0.3), rgba(58, 123, 213, 0.3)); border-color: #00d2ff; }
+        .video-clip { background: linear-gradient(45deg, rgba(255, 71, 87, 0.3), rgba(255, 107, 129, 0.3)); border-color: #ff4757; }
+        .text-clip { background: linear-gradient(45deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.3)); border-color: #ffd700; }
+        .clip-handle { width: 4px; height: 100%; background: rgba(255, 255, 255, 0.5); border-radius: 2px; cursor: col-resize; }
+        .clip span { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .timeline-controls { display: flex; align-items: center; gap: 15px; }
+        .time-ruler { flex: 1; height: 20px; background: rgba(255, 255, 255, 0.05); border-radius: 10px; position: relative; overflow: hidden; }
+        .playhead { position: absolute; width: 2px; height: 100%; background: #ff4757; left: 0; box-shadow: 0 0 10px #ff4757; }
+        
+        /* Right Panel */
+        .right-panel { width: 300px; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); border-left: 1px solid rgba(255, 255, 255, 0.1); padding: 20px; display: flex; flex-direction: column; gap: 25px; }
+        .tools-panel h3 { font-size: 16px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; color: #00d2ff; }
+        .tool-group { margin-bottom: 20px; }
+        .tool-group label { display: block; font-size: 12px; color: #aaa; margin-bottom: 8px; }
+        .tool-group input[type="range"] { width: 100%; height: 6px; -webkit-appearance: none; background: rgba(255, 255, 255, 0.1); border-radius: 3px; outline: none; }
+        .tool-group input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; background: #ff4757; border-radius: 50%; cursor: pointer; }
+        .effect-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 25px; }
+        .effect-btn { padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: white; font-family: 'Poppins', sans-serif; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.3s ease; }
+        .effect-btn:hover { background: rgba(0, 210, 255, 0.2); border-color: #00d2ff; transform: translateY(-2px); }
+        .export-options { background: rgba(0, 0, 0, 0.3); border-radius: 10px; padding: 20px; }
+        .export-quality { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .export-quality label { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; padding: 8px; border-radius: 5px; transition: background 0.3s ease; }
+        .export-quality label:hover { background: rgba(255, 255, 255, 0.05); }
+        .export-quality input[type="radio"] { accent-color: #ff4757; }
+        .btn-export { width: 100%; padding: 15px; background: linear-gradient(45deg, #00d2ff, #3a7bd5); color: white; border: none; border-radius: 10px; font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: all 0.3s ease; }
+        .btn-export:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0, 210, 255, 0.3); }
+        .export-info { margin-top: 15px; padding: 10px; background: rgba(255, 71, 87, 0.1); border-radius: 5px; font-size: 11px; color: #ff6b81; }
+        .export-info i { margin-right: 5px; }
+        
+        /* Footer */
+        .app-footer { background: rgba(0, 0, 0, 0.8); padding: 15px 30px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        .player-controls { display: flex; align-items: center; gap: 20px; }
+        .player-btn { background: none; border: none; color: white; font-size: 20px; cursor: pointer; transition: all 0.3s ease; }
+        .player-btn:hover { color: #ff4757; transform: scale(1.1); }
+        .play-btn { width: 50px; height: 50px; background: #ff4757; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .play-btn:hover { background: #ff6b81; transform: scale(1.1); }
+        .progress-bar { flex: 1; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; overflow: hidden; cursor: pointer; }
+        .progress-fill { width: 30%; height: 100%; background: linear-gradient(90deg, #ff4757, #ff6b81); border-radius: 3px; transition: width 0.1s ease; }
+        .player-time { font-family: 'Roboto Mono', monospace; font-size: 14px; min-width: 120px; text-align: center; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 71, 87, 0.5); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 71, 87, 0.8); }
+        
+        /* Animations */
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        @keyframes wave { 0% { height: 20%; } 100% { height: 80%; } }
+        
+        /* Modal & Notification */
+        .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: #1a1a2e; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%; animation: slideIn 0.3s ease; }
+        .notification { position: fixed; top: 20px; right: 20px; background: rgba(0, 0, 0, 0.9); color: white; padding: 15px 25px; border-radius: 10px; border-left: 4px solid #00d2ff; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); z-index: 1000; animation: slideIn 0.3s ease; font-family: 'Poppins', sans-serif; }
+        
+        /* Responsive */
+        @media (max-width: 1200px) { .left-panel { width: 300px; } .right-panel { width: 250px; } }
+        @media (max-width: 992px) { .main-content { flex-direction: column; } .left-panel, .center-panel, .right-panel { width: 100%; height: auto; } .left-panel { max-height: 300px; } .right-panel { max-height: 400px; } }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <h1>Anime<span>Beat</span></h1>
+                <span class="beta-tag" id="betaTag">Yoga Edition</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <div class="lang-selector">
+                    <button class="lang-btn active" data-lang="en">EN</button>
+                    <button class="lang-btn" data-lang="pt">PT</button>
+                    <button class="lang-btn" data-lang="es">ES</button>
+                </div>
+                <div class="user-actions">
+                    <button class="btn btn-login" id="loginBtn"><i class="fas fa-user"></i> <span data-i18n="login">Login</span></button>
+                    <button class="btn btn-upgrade" id="upgradeBtn"><i class="fas fa-crown"></i> <span data-i18n="upgrade">Upgrade</span></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel -->
+            <div class="left-panel">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="musicSearch" data-placeholder-en="Search songs (e.g., 'yoga', 'meditation', 'workout')" data-placeholder-pt="Pesquisar músicas (ex: 'yoga', 'meditação', 'exercício')" data-placeholder-es="Buscar canciones (ej: 'yoga', 'meditación', 'ejercicio')" placeholder="Search songs (e.g., 'yoga', 'meditation', 'workout')">
+                    <button class="btn-search"><i class="fas fa-filter"></i></button>
+                </div>
+
+                <div class="library-header">
+                    <h3><i class="fas fa-headphones"></i> <span data-i18n="musicLibrary">Yoga & Anime Music Library</span></h3>
+                    <div class="filter-tags">
+                        <span class="tag active" data-filter="all" data-i18n="all">All</span>
+                        <span class="tag" data-filter="yoga" data-i18n="yoga">Yoga</span>
+                        <span class="tag" data-filter="anime" data-i18n="anime">Anime</span>
+                        <span class="tag" data-filter="workout" data-i18n="workout">Workout</span>
+                    </div>
+                </div>
+
+                <div class="music-list" id="musicList"></div>
+
+                <div class="current-track" id="currentTrack">
+                    <div class="track-info">
+                        <img src="https://i.ytimg.com/vi/jTResMVSKsQ/hqdefault.jpg" alt="Yoga Theme">
+                        <div>
+                            <h4 data-i18n="noTrack">No track selected</h4>
+                            <p data-i18n="selectSong">Select a song to start editing</p>
+                        </div>
+                    </div>
+                    <button class="btn-add" id="addToTimeline" disabled><i class="fas fa-plus"></i> <span data-i18n="addToEditor">Add to Editor</span></button>
+                </div>
+            </div>
+
+            <!-- Center Panel -->
+            <div class="center-panel">
+                <div class="video-preview">
+                    <div class="preview-container">
+                        <video id="videoPreview" controls>
+                            <source src="" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                        <div class="preview-overlay">
+                            <div class="preview-controls">
+                                <button class="btn-control" id="playPause"><i class="fas fa-play"></i></button>
+                                <div class="time-display">
+                                    <span id="currentTime">00:00</span> / <span id="totalTime">00:00</span>
+                                </div>
+                                <button class="btn-control" id="fullscreen"><i class="fas fa-expand"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="editor-timeline">
+                    <div class="timeline-header">
+                        <h3><i class="fas fa-wave-square"></i> <span data-i18n="timeline">Timeline</span></h3>
+                        <div class="timeline-actions">
+                            <button class="btn-timeline" id="addVideoTrack"><i class="fas fa-video"></i> <span data-i18n="addVideo">Add Video</span></button>
+                            <button class="btn-timeline" id="addTextTrack"><i class="fas fa-font"></i> <span data-i18n="addText">Add Text</span></button>
+                            <button class="btn-timeline" id="autoSync"><i class="fas fa-magic"></i> <span data-i18n="autoSync">Auto-Sync</span></button>
+                        </div>
+                    </div>
+                    <div class="timeline-container">
+                        <div class="track audio-track">
+                            <div class="track-label" data-i18n="audio">Audio</div>
+                            <div class="track-content" id="audioWaveform"></div>
+                        </div>
+                        <div class="track video-track">
+                            <div class="track-label" data-i18n="video1">Video 1</div>
+                            <div class="track-content">
+                                <div class="clip video-clip" id="videoClip1">
+                                    <div class="clip-handle"></div>
+                                    <span data-i18n="yourVideo">Your Yoga Video.mp4</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="track text-track">
+                            <div class="track-label" data-i18n="text">Text</div>
+                            <div class="track-content">
+                                <div class="clip text-clip" id="textClip1">
+                                    <div class="clip-handle"></div>
+                                    <span data-i18n="yogaSession">Yoga Session</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-controls">
+                        <button class="btn-control" id="zoomIn"><i class="fas fa-search-plus"></i></button>
+                        <button class="btn-control" id="zoomOut"><i class="fas fa-search-minus"></i></button>
+                        <div class="time-ruler">
+                            <div class="playhead" id="playhead"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <div class="tools-panel">
+                    <h3><i class="fas fa-sliders-h"></i> <span data-i18n="audioSettings">Audio Settings</span></h3>
+                    <div class="tool-group">
+                        <label data-i18n="volume">Volume</label>
+                        <input type="range" id="volumeSlider" min="0" max="100" value="80">
+                    </div>
+                    <div class="tool-group">
+                        <label data-i18n="fadeIn">Fade In</label>
+                        <input type="range" id="fadeInSlider" min="0" max="5" value="0" step="0.5">
+                    </div>
+                    <div class="tool-group">
+                        <label data-i18n="fadeOut">Fade Out</label>
+                        <input type="range" id="fadeOutSlider" min="0" max="5" value="0" step="0.5">
+                    </div>
+                    
+                    <h3><i class="fas fa-palette"></i> <span data-i18n="effects">Effects</span></h3>
+                    <div class="effect-buttons">
+                        <button class="effect-btn" data-effect="calm"><i class="fas fa-spa"></i> <span data-i18n="calm">Calm</span></button>
+                        <button class="effect-btn" data-effect="energy"><i class="fas fa-bolt"></i> <span data-i18n="energy">Energy</span></button>
+                        <button class="effect-btn" data-effect="zen"><i class="fas fa-leaf"></i> <span data-i18n="zen">Zen</span></button>
+                        <button class="effect-btn" data-effect="sunset"><i class="fas fa-sun"></i> <span data-i18n="sunset">Sunset</span></button>
+                    </div>
+
+                    <h3><i class="fas fa-download"></i> <span data-i18n="export">Export</span></h3>
+                    <div class="export-options">
+                        <div class="export-quality">
+                            <label><input type="radio" name="quality" value="720" checked> 720p <span data-i18n="free">(Free)</span></label>
+                            <label><input type="radio" name="quality" value="1080"> 1080p <span data-i18n="pro">(Pro)</span></label>
+                            <label><input type="radio" name="quality" value="4k"> 4K <span data-i18n="proPlus">(Pro+)</span></label>
+                        </div>
+                        <button class="btn-export" id="exportVideo">
+                            <i class="fas fa-video"></i> <span data-i18n="exportVideo">Export Video</span>
+                        </button>
+                        <div class="export-info">
+                            <p><i class="fas fa-info-circle"></i> <span data-i18n="watermarkInfo">Free version includes watermark</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="player-controls">
+                <button class="player-btn" id="rewind"><i class="fas fa-backward"></i></button>
+                <button class="player-btn play-btn" id="timelinePlay"><i class="fas fa-play"></i></button>
+                <button class="player-btn" id="forward"><i class="fas fa-forward"></i></button>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="player-time" id="playerTime">00:00 / 03:00</div>
+                <button class="player-btn" id="mute"><i class="fas fa-volume-up"></i></button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Hidden Audio Player -->
+    <audio id="audioPlayer" class="audio-player"></audio>
+
+    <script>
+        // Translation Database
+        const translations = {
+            en: {
+                // Header
+                login: "Login",
+                upgrade: "Upgrade",
+                yogaEdition: "Yoga Edition",
+                
+                // Search
+                searchPlaceholder: "Search songs (e.g., 'yoga', 'meditation', 'workout')",
+                
+                // Library
+                musicLibrary: "Yoga & Anime Music Library",
+                all: "All",
+                yoga: "Yoga",
+                anime: "Anime",
+                workout: "Workout",
+                noTrack: "No track selected",
+                selectSong: "Select a song to start editing",
+                addToEditor: "Add to Editor",
+                
+                // Timeline
+                timeline: "Timeline",
+                addVideo: "Add Video",
+                addText: "Add Text",
+                autoSync: "Auto-Sync",
+                audio: "Audio",
+                video1: "Video 1",
+                text: "Text",
+                yourVideo: "Your Yoga Video.mp4",
+                yogaSession: "Yoga Session",
+                
+                // Tools
+                audioSettings: "Audio Settings",
+                volume: "Volume",
+                fadeIn: "Fade In",
+                fadeOut: "Fade Out",
+                effects: "Effects",
+                calm: "Calm",
+                energy: "Energy",
+                zen: "Zen",
+                sunset: "Sunset",
+                
+                // Export
+                export: "Export",
+                free: "(Free)",
+                pro: "(Pro)",
+                proPlus: "(Pro+)",
+                exportVideo: "Export Video",
+                watermarkInfo: "Free version includes watermark",
+                
+                // Notifications
+                welcome: "Welcome! Try editing with the Yoga Theme music!",
+                trackAdded: "Added to timeline!",
+                videoAdded: "Added video: ",
+                textAdded: "Added text overlay: ",
+                playing: "Playing: ",
+                selected: "Selected: ",
+                autoSyncStart: "Auto-syncing yoga beats to scenes...",
+                autoSyncComplete: "Auto-sync complete! Yoga beat markers added.",
+                effectApplied: "Applied effect: ",
+                videoUploaded: "Yoga video uploaded successfully!",
+                exportStarted: "Exporting your yoga video...",
+                exportComplete: "Export complete! Your yoga video is ready.",
+                downloadStarted: "Starting download...",
+                loginComing: "Login feature coming soon!",
+                upgradeComing: "Upgrade to Pro for more yoga tracks!",
+                
+                // Modal
+                exportTitle: "Export Yoga Video",
+                exporting: "Exporting your yoga video in ",
+                resolution: "Resolution:",
+                duration: "Duration:",
+                audioTrack: "Audio Track:",
+                watermark: "Watermark:",
+                yesFree: "Yes (Free)",
+                no: "No",
+                cancel: "Cancel",
+                startExport: "Start Export",
+                exportingText: "Exporting...",
+                exportCompleteTitle: "Export Complete!",
+                exportCompleteText: "Your yoga video has been exported successfully.",
+                downloadVideo: "Download Yoga Video",
+                close: "Close"
+            },
+            pt: {
+                // Header
+                login: "Entrar",
+                upgrade: "Atualizar",
+                yogaEdition: "Edição Yoga",
+                
+                // Search
+                searchPlaceholder: "Pesquisar músicas (ex: 'yoga', 'meditação', 'exercício')",
+                
+                // Library
+                musicLibrary: "Biblioteca de Música Yoga & Anime",
+                all: "Tudo",
+                yoga: "Yoga",
+                anime: "Anime",
+                workout: "Exercício",
+                noTrack: "Nenhuma faixa selecionada",
+                selectSong: "Selecione uma música para começar a editar",
+                addToEditor: "Adicionar ao Editor",
+                
+                // Timeline
+                timeline: "Linha do Tempo",
+                addVideo: "Adicionar Vídeo",
+                addText: "Adicionar Texto",
+                autoSync: "Sincronização Automática",
+                audio: "Áudio",
+                video1: "Vídeo 1",
+                text: "Texto",
+                yourVideo: "Seu Vídeo de Yoga.mp4",
+                yogaSession: "Sessão de Yoga",
+                
+                // Tools
+                audioSettings: "Configurações de Áudio",
+                volume: "Volume",
+                fadeIn: "Fade In",
+                fadeOut: "Fade Out",
+                effects: "Efeitos",
+                calm: "Calmo",
+                energy: "Energia",
+                zen: "Zen",
+                sunset: "Pôr do Sol",
+                
+                // Export
+                export: "Exportar",
+                free: "(Grátis)",
+                pro: "(Pro)",
+                proPlus: "(Pro+)",
+                exportVideo: "Exportar Vídeo",
+                watermarkInfo: "Versão gratuita inclui marca d'água",
+                
+                // Notifications
+                welcome: "Bem-vindo! Experimente editar com a música Tema de Yoga!",
+                trackAdded: "Adicionado à linha do tempo!",
+                videoAdded: "Vídeo adicionado: ",
+                textAdded: "Texto adicionado: ",
+                playing: "Tocando: ",
+                selected: "Selecionado: ",
+                autoSyncStart: "Sincronizando batidas de yoga com cenas...",
+                autoSyncComplete: "Sincronização completa! Marcadores de batida de yoga adicionados.",
+                effectApplied: "Efeito aplicado: ",
+                videoUploaded: "Vídeo de yoga enviado com sucesso!",
+                exportStarted: "Exportando seu vídeo de yoga...",
+                exportComplete: "Exportação completa! Seu vídeo de yoga está pronto.",
+                downloadStarted: "Iniciando download...",
+                loginComing: "Recurso de login em breve!",
+                upgradeComing: "Atualize para Pro para mais faixas de yoga!",
+                
+                // Modal
+                exportTitle: "Exportar Vídeo de Yoga",
+                exporting: "Exportando seu vídeo de yoga em ",
+                resolution: "Resolução:",
+                duration: "Duração:",
+                audioTrack: "Faixa de Áudio:",
+                watermark: "Marca d'água:",
+                yesFree: "Sim (Grátis)",
+                no: "Não",
+                cancel: "Cancelar",
+                startExport: "Iniciar Exportação",
+                exportingText: "Exportando...",
+                exportCompleteTitle: "Exportação Completa!",
+                exportCompleteText: "Seu vídeo de yoga foi exportado com sucesso.",
+                downloadVideo: "Baixar Vídeo de Yoga",
+                close: "Fechar"
+            },
+            es: {
+                // Header
+                login: "Iniciar Sesión",
+                upgrade: "Actualizar",
+                yogaEdition: "Edición Yoga",
+                
+                // Search
+                searchPlaceholder: "Buscar canciones (ej: 'yoga', 'meditación', 'ejercicio')",
+                
+                // Library
+                musicLibrary: "Biblioteca de Música Yoga & Anime",
+                all: "Todo",
+                yoga: "Yoga",
+                anime: "Anime",
+                workout: "Ejercicio",
+                noTrack: "Ninguna pista seleccionada",
+                selectSong: "Selecciona una canción para empezar a editar",
+                addToEditor: "Añadir al Editor",
+                
+                // Timeline
+                timeline: "Línea de Tiempo",
+                addVideo: "Añadir Video",
+                addText: "Añadir Texto",
+                autoSync: "Sincronización Automática",
+                audio: "Audio",
+                video1: "Video 1",
+                text: "Texto",
+                yourVideo: "Tu Video de Yoga.mp4",
+                yogaSession: "Sesión de Yoga",
+                
+                // Tools
+                audioSettings: "Configuración de Audio",
+                volume: "Volumen",
+                fadeIn: "Fade In",
+                fadeOut: "Fade Out",
+                effects: "Efectos",
+                calm: "Calma",
+                energy: "Energía",
+                zen: "Zen",
+                sunset: "Atardecer",
+                
+                // Export
+                export: "Exportar",
+                free: "(Gratis)",
+                pro: "(Pro)",
+                proPlus: "(Pro+)",
+                exportVideo: "Exportar Video",
+                watermarkInfo: "Versión gratuita incluye marca de agua",
+                
+                // Notifications
+                welcome: "¡Bienvenido! ¡Prueba a editar con la música Tema de Yoga!",
+                trackAdded: "¡Añadido a la línea de tiempo!",
+                videoAdded: "Video añadido: ",
+                textAdded: "Texto añadido: ",
+                playing: "Reproduciendo: ",
+                selected: "Seleccionado: ",
+                autoSyncStart: "Sincronizando ritmos de yoga con escenas...",
+                autoSyncComplete: "¡Sincronización completa! Marcadores de ritmo de yoga añadidos.",
+                effectApplied: "Efecto aplicado: ",
+                videoUploaded: "¡Video de yoga subido exitosamente!",
+                exportStarted: "Exportando tu video de yoga...",
+                exportComplete: "¡Exportación completa! Tu video de yoga está listo.",
+                downloadStarted: "Iniciando descarga...",
+                loginComing: "¡Función de inicio de sesión próximamente!",
+                upgradeComing: "¡Actualiza a Pro para más pistas de yoga!",
+                
+                // Modal
+                exportTitle: "Exportar Video de Yoga",
+                exporting: "Exportando tu video de yoga en ",
+                resolution: "Resolución:",
+                duration: "Duración:",
+                audioTrack: "Pista de Audio:",
+                watermark: "Marca de agua:",
+                yesFree: "Sí (Gratis)",
+                no: "No",
+                cancel: "Cancelar",
+                startExport: "Iniciar Exportación",
+                exportingText: "Exportando...",
+                exportCompleteTitle: "¡Exportación Completa!",
+                exportCompleteText: "Tu video de yoga ha sido exportado exitosamente.",
+                downloadVideo: "Descargar Video de Yoga",
+                close: "Cerrar"
+            }
+        };
+
+        // Music Database (same for all languages)
+        const yogaMusicDB = [
+            {
+                id: 1,
+                title: { en: "Yoga Theme - Full Version", pt: "Tema de Yoga - Versão Completa", es: "Tema de Yoga - Versión Completa" },
+                anime: { en: "Yoga Workout Music", pt: "Música para Yoga", es: "Música para Yoga" },
+                artist: { en: "Fitness Flow", pt: "Fluxo Fitness", es: "Flujo Fitness" },
+                type: "yoga",
+                duration: "3:30",
+                bpm: 120,
+                tags: ["yoga", "workout", "energetic"],
+                thumbnail: "https://i.ytimg.com/vi/jTResMVSKsQ/hqdefault.jpg",
+                youtubeId: "jTResMVSKsQ",
+                license: "royalty-free"
+            },
+            {
+                id: 2,
+                title: { en: "Morning Yoga Flow", pt: "Fluxo de Yoga Matinal", es: "Flujo de Yoga Matutino" },
+                anime: { en: "Sunrise Yoga OST", pt: "OST Yoga ao Amanhecer", es: "OST Yoga al Amanecer" },
+                artist: { en: "Zen Masters", pt: "Mestres Zen", es: "Maestros Zen" },
+                type: "yoga",
+                duration: "4:15",
+                bpm: 90,
+                tags: ["calm", "morning", "meditation"],
+                thumbnail: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400",
+                youtubeId: "oMO_-E4dO4o",
+                license: "royalty-free"
+            },
+            {
+                id: 3,
+                title: { en: "Power Yoga Beat", pt: "Batida de Power Yoga", es: "Ritmo de Power Yoga" },
+                anime: { en: "Intense Workout OST", pt: "OST Treino Intenso", es: "OST Entrenamiento Intenso" },
+                artist: { en: "Energy Flow", pt: "Fluxo de Energia", es: "Flujo de Energía" },
+                type: "workout",
+                duration: "3:45",
+                bpm: 140,
+                tags: ["power", "intense", "exercise"],
+                thumbnail: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400",
+                youtubeId: "dxytyRy-O1k",
+                license: "royalty-free"
+            },
+            {
+                id: 4,
+                title: { en: "Meditation Zen", pt: "Meditação Zen", es: "Meditación Zen" },
+                anime: { en: "Peaceful Moments", pt: "Momentos de Paz", es: "Momentos de Paz" },
+                artist: { en: "Meditation Zone", pt: "Zona de Meditação", es: "Zona de Meditación" },
+                type: "yoga",
+                duration: "5:20",
+                bpm: 60,
+                tags: ["meditation", "peaceful", "zen"],
+                thumbnail: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=400",
+                youtubeId: "1ZYbU82GVz4",
+                license: "royalty-free"
+            },
+            {
+                id: 5,
+                title: { en: "Gurenge", pt: "Gurenge", es: "Gurenge" },
+                anime: { en: "Demon Slayer", pt: "Demon Slayer", es: "Demon Slayer" },
+                artist: { en: "LiSA", pt: "LiSA", es: "LiSA" },
+                type: "anime",
+                duration: "3:58",
+                bpm: 155,
+                tags: ["epic", "action", "emotional"],
+                thumbnail: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400",
+                youtubeId: "1ZYbU82GVz4",
+                license: "premium"
+            }
+        ];
+
+        // Global State
+        let currentLang = 'en';
+        let currentTrack = null;
+        let isPlaying = false;
+        let isAudioPlaying = false;
+        let selectedClip = null;
+        let isExporting = false;
+        let audioPlayer = null;
+
+        // DOM Elements
+        const musicList = document.getElementById('musicList');
+        const musicSearch = document.getElementById('musicSearch');
+        const currentTrackElement = document.getElementById('currentTrack');
+        const addToTimelineBtn = document.getElementById('addToTimeline');
+        const videoPreview = document.getElementById('videoPreview');
+        const playPauseBtn = document.getElementById('playPause');
+        const timelinePlayBtn = document.getElementById('timelinePlay');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const exportVideoBtn = document.getElementById('exportVideo');
+        const filterTags = document.querySelectorAll('.tag');
+        const playhead = document.getElementById('playhead');
+        const progressFill = document.getElementById('progressFill');
+        const playerTime = document.getElementById('playerTime');
+        const langButtons = document.querySelectorAll('.lang-btn');
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', () => {
+            audioPlayer = document.getElementById('audioPlayer');
+            loadMusicLibrary();
+            setupEventListeners();
+            setupDragAndDrop();
+            createWaveformVisualization();
+            setupDemoVideo();
+            
+            // Set initial language
+            updateLanguage('en');
+            
+            // Auto-select the Yoga theme
+            setTimeout(() => {
+                const yogaTrack = yogaMusicDB[0];
+                if (yogaTrack) {
+                    const item = document.querySelector(`.music-item[data-id="${yogaTrack.id}"]`);
+                    if (item) {
+                        item.click();
+                        showNotification(translations[currentLang].welcome);
+                    }
+                }
+            }, 500);
+        });
+
+        // Update language
+        function updateLanguage(lang) {
+            currentLang = lang;
+            
+            // Update active language button
+            langButtons.forEach(btn => {
+                if (btn.dataset.lang === lang) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Update all translatable elements
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+            
+            // Update placeholders
+            const searchInput = document.getElementById('musicSearch');
+            searchInput.placeholder = translations[lang].searchPlaceholder;
+            
+            // Update track info if a track is selected
+            if (currentTrack) {
+                updateCurrentTrackDisplay();
+            }
+            
+            // Update beta tag
+            document.getElementById('betaTag').textContent = translations[lang].yogaEdition;
+        }
+
+        // Load Music Library
+        function loadMusicLibrary(filter = 'all') {
+            musicList.innerHTML = '';
+            
+            yogaMusicDB.forEach(track => {
+                if (filter !== 'all' && track.type !== filter) return;
+                
+                const item = document.createElement('div');
+                item.className = 'music-item';
+                item.dataset.id = track.id;
+                item.dataset.type = track.type;
+                item.dataset.bpm = track.bpm;
+                item.dataset.youtubeId = track.youtubeId;
+                
+                item.innerHTML = `
+                    <div class="music-thumbnail">
+                        <img src="${track.thumbnail}" alt="${track.title[currentLang]}" loading="lazy">
+                        <button class="play-preview"><i class="fas fa-play"></i></button>
+                    </div>
+                    <div class="music-info">
+                        <h4 class="music-title">${track.title[currentLang]}</h4>
+                        <p class="music-anime">${track.anime[currentLang]}</p>
+                        <p class="music-artist">${track.artist[currentLang]}</p>
+                        <div class="music-tags">
+                            <span class="music-tag">${track.type.toUpperCase()}</span>
+                            <span class="music-duration">${track.duration}</span>
+                        </div>
+                    </div>
+                    <button class="btn-select"><i class="fas fa-plus-circle"></i></button>
+                `;
+                
+                // Add event listeners
+                const selectBtn = item.querySelector('.btn-select');
+                selectBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectTrack(track);
+                });
+                
+                const previewBtn = item.querySelector('.play-preview');
+                previewBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    playPreview(track, item);
+                });
+                
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.music-item').forEach(i => {
+                        i.classList.remove('selected');
+                        const playBtn = i.querySelector('.play-preview i');
+                        if (playBtn) playBtn.className = 'fas fa-play';
+                    });
+                    item.classList.add('selected');
+                    selectTrack(track);
+                });
+                
+                musicList.appendChild(item);
+            });
+        }
+
+        // Select a track
+        function selectTrack(track) {
+            currentTrack = track;
+            updateCurrentTrackDisplay();
+            showNotification(translations[currentLang].selected + track.title[currentLang]);
+        }
+
+        // Update current track display
+        function updateCurrentTrackDisplay() {
+            const trackInfo = currentTrackElement.querySelector('.track-info');
+            trackInfo.querySelector('img').src = currentTrack.thumbnail;
+            trackInfo.querySelector('h4').textContent = currentTrack.title[currentLang];
+            trackInfo.querySelector('p').textContent = `${currentTrack.anime[currentLang]} • ${currentTrack.artist[currentLang]}`;
+            addToTimelineBtn.disabled = false;
+            addToTimelineBtn.innerHTML = `<i class="fas fa-plus"></i> ${translations[currentLang].addToEditor}`;
+        }
+
+        // Play preview
+        function playPreview(track, item) {
+            const playBtn = item.querySelector('.play-preview i');
+            
+            if (isAudioPlaying && currentTrack && currentTrack.id === track.id) {
+                stopAudioPreview();
+                playBtn.className = 'fas fa-play';
+                isAudioPlaying = false;
+                return;
+            }
+            
+            stopAudioPreview();
+            isAudioPlaying = true;
+            currentTrack = track;
+            playBtn.className = 'fas fa-pause';
+            
+            item.style.animation = 'pulse 0.5s ease';
+            setTimeout(() => {
+                item.style.animation = '';
+            }, 500);
+            
+            showNotification(translations[currentLang].playing + track.title[currentLang]);
+            simulateAudioPlayback(track, item);
+            
+            const newPlayBtn = item.querySelector('.play-preview');
+            newPlayBtn.onclick = (e) => {
+                e.stopPropagation();
+                if (isAudioPlaying && currentTrack.id === track.id) {
+                    stopAudioPreview();
+                    playBtn.className = 'fas fa-play';
+                    isAudioPlaying = false;
+                } else {
+                    playPreview(track, item);
+                }
+            };
+        }
+
+        // Simulate audio playback
+        function simulateAudioPlayback(track, item) {
+            createAnimatedWaveform();
+            const duration = parseFloat(track.duration.split(':')[0]) * 60 + 
+                           parseFloat(track.duration.split(':')[1]) || 210;
+            
+            setTimeout(() => {
+                if (isAudioPlaying && currentTrack && currentTrack.id === track.id) {
+                    stopAudioPreview();
+                    const playBtn = item.querySelector('.play-preview i');
+                    if (playBtn) playBtn.className = 'fas fa-play';
+                    isAudioPlaying = false;
+                }
+            }, duration * 1000);
+        }
+
+        // Stop audio preview
+        function stopAudioPreview() {
+            isAudioPlaying = false;
+            document.querySelectorAll('.music-item').forEach(i => {
+                const playBtn = i.querySelector('.play-preview i');
+                if (playBtn) playBtn.className = 'fas fa-play';
+            });
+            createWaveformVisualization();
+        }
+
+        // Create animated waveform
+        function createAnimatedWaveform() {
+            const audioWaveform = document.getElementById('audioWaveform');
+            audioWaveform.innerHTML = '';
+            
+            for (let i = 0; i < 120; i++) {
+                const bar = document.createElement('div');
+                const delay = i * 0.05;
+                bar.style.cssText = `
+                    display: inline-block;
+                    width: 4px;
+                    height: ${20 + Math.sin(i * 0.3) * 40}%;
+                    background: linear-gradient(to top, #00d2ff, #ff4757);
+                    margin: 0 1px;
+                    border-radius: 2px;
+                    animation: wave ${0.8 + Math.random() * 0.4}s ease-in-out infinite alternate;
+                    animation-delay: ${delay}s;
+                `;
+                audioWaveform.appendChild(bar);
+            }
+        }
+
+        // Create static waveform
+        function createWaveformVisualization() {
+            const audioWaveform = document.getElementById('audioWaveform');
+            audioWaveform.innerHTML = '';
+            
+            for (let i = 0; i < 120; i++) {
+                const bar = document.createElement('div');
+                const height = 20 + Math.abs(Math.sin(i * 0.3)) * 50;
+                bar.style.cssText = `
+                    display: inline-block;
+                    width: 4px;
+                    height: ${height}%;
+                    background: linear-gradient(to top, #444, #666);
+                    margin: 0 1px;
+                    border-radius: 2px;
+                `;
+                audioWaveform.appendChild(bar);
+            }
+        }
+
+        // Setup video player
+        function setupDemoVideo() {
+            videoPreview.src = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4";
+            videoPreview.load();
+            
+            videoPreview.addEventListener('timeupdate', () => {
+                const current = videoPreview.currentTime;
+                const duration = videoPreview.duration || 180;
+                
+                const currentMinutes = Math.floor(current / 60);
+                const currentSeconds = Math.floor(current % 60);
+                const totalMinutes = Math.floor(duration / 60);
+                const totalSeconds = Math.floor(duration % 60);
+                
+                document.getElementById('currentTime').textContent = 
+                    `${currentMinutes.toString().padStart(2, '0')}:${currentSeconds.toString().padStart(2, '0')}`;
+                document.getElementById('totalTime').textContent = 
+                    `${totalMinutes.toString().padStart(2, '0')}:${totalSeconds.toString().padStart(2, '0')}`;
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Language buttons
+            langButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    updateLanguage(btn.dataset.lang);
+                    loadMusicLibrary();
+                    showNotification(`${translations[currentLang].welcome}`);
+                });
+            });
+
+            // Search functionality
+            musicSearch.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                const items = document.querySelectorAll('.music-item');
+                
+                items.forEach(item => {
+                    const title = item.querySelector('.music-title').textContent.toLowerCase();
+                    const anime = item.querySelector('.music-anime').textContent.toLowerCase();
+                    const artist = item.querySelector('.music-artist').textContent.toLowerCase();
+                    
+                    if (title.includes(query) || anime.includes(query) || artist.includes(query)) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+
+            // Filter tags
+            filterTags.forEach(tag => {
+                tag.addEventListener('click', () => {
+                    filterTags.forEach(t => t.classList.remove('active'));
+                    tag.classList.add('active');
+                    loadMusicLibrary(tag.dataset.filter);
+                });
+            });
+
+            // Add to timeline
+            addToTimelineBtn.addEventListener('click', () => {
+                if (!currentTrack) return;
+                
+                const audioTrack = document.querySelector('.audio-track .track-content');
+                const clip = document.createElement('div');
+                clip.className = 'clip audio-clip';
+                clip.innerHTML = `
+                    <div class="clip-handle"></div>
+                    <span>${currentTrack.title[currentLang]}</span>
+                `;
+                clip.style.width = '80%';
+                clip.style.left = '10%';
+                
+                audioTrack.appendChild(clip);
+                setupClipInteraction(clip);
+                setupTimelinePlayhead();
+                
+                showNotification(`✅ ${translations[currentLang].trackAdded}`);
+                
+                const item = document.querySelector(`.music-item[data-id="${currentTrack.id}"]`);
+                if (item && !isAudioPlaying) {
+                    playPreview(currentTrack, item);
+                }
+            });
+
+            // Video playback controls
+            playPauseBtn.addEventListener('click', toggleVideoPlayback);
+            timelinePlayBtn.addEventListener('click', toggleTimelinePlayback);
+
+            // Volume control
+            volumeSlider.addEventListener('input', (e) => {
+                const volume = e.target.value / 100;
+                videoPreview.volume = volume;
+                updateVolumeIcon(volume);
+            });
+
+            // Mute button
+            document.getElementById('mute').addEventListener('click', () => {
+                videoPreview.muted = !videoPreview.muted;
+                updateVolumeIcon(videoPreview.muted ? 0 : videoPreview.volume);
+            });
+
+            // Export video
+            exportVideoBtn.addEventListener('click', () => {
+                if (isExporting) return;
+                const quality = document.querySelector('input[name="quality"]:checked').value;
+                showExportModal(quality);
+            });
+
+            // Auto-sync button
+            document.getElementById('autoSync').addEventListener('click', () => {
+                autoSyncBeatsToScenes();
+            });
+
+            // Add video track
+            document.getElementById('addVideoTrack').addEventListener('click', () => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'video/*';
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        addVideoToTimeline(file.name);
+                        const url = URL.createObjectURL(file);
+                        videoPreview.src = url;
+                        videoPreview.load();
+                        showNotification(translations[currentLang].videoUploaded);
+                    }
+                };
+                input.click();
+            });
+
+            // Add text track
+            document.getElementById('addTextTrack').addEventListener('click', () => {
+                const text = prompt(translations[currentLang].addText + ':', translations[currentLang].yogaSession);
+                if (text) {
+                    addTextToTimeline(text);
+                }
+            });
+
+            // Zoom controls
+            document.getElementById('zoomIn').addEventListener('click', () => zoomTimeline(1.2));
+            document.getElementById('zoomOut').addEventListener('click', () => zoomTimeline(0.8));
+
+            // Fullscreen
+            document.getElementById('fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) {
+                    videoPreview.requestFullscreen().catch(err => {
+                        console.error(`Error attempting to enable fullscreen: ${err.message}`);
+                    });
+                } else {
+                    document.exitFullscreen();
+                }
+            });
+
+            // Effects buttons
+            document.querySelectorAll('.effect-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const effect = btn.dataset.effect;
+                    applyYogaEffect(effect);
+                });
+            });
+
+            // Rewind and forward buttons
+            document.getElementById('rewind').addEventListener('click', () => {
+                videoPreview.currentTime = Math.max(0, videoPreview.currentTime - 5);
+            });
+
+            document.getElementById('forward').addEventListener('click', () => {
+                videoPreview.currentTime = Math.min(videoPreview.duration || 180, videoPreview.currentTime + 5);
+            });
+
+            // Progress bar click
+            document.querySelector('.progress-bar').addEventListener('click', (e) => {
+                const rect = e.target.getBoundingClientRect();
+                const position = (e.clientX - rect.left) / rect.width;
+                videoPreview.currentTime = (videoPreview.duration || 180) * position;
+            });
+
+            // Login and upgrade buttons
+            document.getElementById('loginBtn').addEventListener('click', () => {
+                showNotification(translations[currentLang].loginComing);
+            });
+
+            document.getElementById('upgradeBtn').addEventListener('click', () => {
+                showNotification(translations[currentLang].upgradeComing);
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && !e.target.matches('input, textarea')) {
+                    e.preventDefault();
+                    toggleVideoPlayback();
+                }
+                
+                if (e.code === 'Escape' && document.fullscreenElement) {
+                    document.exitFullscreen();
+                }
+                
+                if (e.code === 'KeyM' && !e.target.matches('input, textarea')) {
+                    e.preventDefault();
+                    videoPreview.muted = !videoPreview.muted;
+                    updateVolumeIcon(videoPreview.muted ? 0 : videoPreview.volume);
+                }
+                
+                if (e.code === 'KeyY' && !e.target.matches('input, textarea')) {
+                    e.preventDefault();
+                    const yogaTrack = yogaMusicDB[0];
+                    const item = document.querySelector(`.music-item[data-id="${yogaTrack.id}"]`);
+                    if (item) {
+                        playPreview(yogaTrack, item);
+                    }
+                }
+                
+                // Language shortcuts
+                if (e.ctrlKey) {
+                    if (e.code === 'KeyE') { // Ctrl+E for English
+                        e.preventDefault();
+                        updateLanguage('en');
+                    } else if (e.code === 'KeyP') { // Ctrl+P for Portuguese
+                        e.preventDefault();
+                        updateLanguage('pt');
+                    } else if (e.code === 'KeyS') { // Ctrl+S for Spanish
+                        e.preventDefault();
+                        updateLanguage('es');
+                    }
+                }
+            });
+        }
+
+        // Apply yoga-specific effects
+        function applyYogaEffect(effect) {
+            const effects = {
+                calm: { 
+                    filter: 'brightness(0.9) contrast(1.1) saturate(0.8)',
+                    style: translations[currentLang].calm
+                },
+                energy: { 
+                    filter: 'brightness(1.2) contrast(1.3) saturate(1.5)',
+                    style: translations[currentLang].energy
+                },
+                zen: { 
+                    filter: 'sepia(0.3) contrast(1.1) saturate(0.9)',
+                    style: translations[currentLang].zen
+                },
+                sunset: { 
+                    filter: 'hue-rotate(-20deg) brightness(1.1) contrast(1.2)',
+                    style: translations[currentLang].sunset
+                }
+            };
+            
+            const originalStyle = videoPreview.style.cssText;
+            videoPreview.style.filter = effects[effect].filter;
+            
+            showNotification(`✨ ${translations[currentLang].effectApplied} ${effects[effect].style}`);
+            
+            setTimeout(() => {
+                videoPreview.style.cssText = originalStyle;
+            }, 3000);
+        }
+
+        // Toggle video playback
+        function toggleVideoPlayback() {
+            if (videoPreview.paused) {
+                videoPreview.play();
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            } else {
+                videoPreview.pause();
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            }
+        }
+
+        // Toggle timeline playback
+        function toggleTimelinePlayback() {
+            isPlaying = !isPlaying;
+            const icon = timelinePlayBtn.querySelector('i');
+            
+            if (isPlaying) {
+                icon.className = 'fas fa-pause';
+                simulatePlayback();
+                if (videoPreview.paused) {
+                    videoPreview.play();
+                    playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                }
+            } else {
+                icon.className = 'fas fa-play';
+                if (!videoPreview.paused) {
+                    videoPreview.pause();
+                    playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                }
+            }
+        }
+
+        // Update volume icon
+        function updateVolumeIcon(volume) {
+            const muteBtn = document.getElementById('mute');
+            let icon = 'fa-volume-up';
+            
+            if (volume === 0) {
+                icon = 'fa-volume-mute';
+            } else if (volume < 0.5) {
+                icon = 'fa-volume-down';
+            }
+            
+            muteBtn.innerHTML = `<i class="fas ${icon}"></i>`;
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const existing = document.querySelector('.notification');
+            if (existing) {
+                existing.remove();
+            }
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <i class="fas fa-info-circle" style="color: #00d2ff; margin-right: 10px;"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }
+            }, 3000);
+        }
+
+        // Setup drag and drop
+        function setupDragAndDrop() {
+            const tracks = document.querySelectorAll('.track-content');
+            
+            tracks.forEach(track => {
+                track.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    track.style.backgroundColor = 'rgba(255, 71, 87, 0.1)';
+                });
+                
+                track.addEventListener('dragleave', () => {
+                    track.style.backgroundColor = '';
+                });
+                
+                track.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    track.style.backgroundColor = '';
+                    
+                    if (selectedClip) {
+                        track.appendChild(selectedClip);
+                        selectedClip = null;
+                    }
+                });
+            });
+            
+            document.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.clip')) {
+                    selectedClip = e.target.closest('.clip');
+                    selectedClip.style.opacity = '0.7';
+                }
+            });
+            
+            document.addEventListener('mouseup', () => {
+                if (selectedClip) {
+                    selectedClip.style.opacity = '1';
+                    selectedClip = null;
+                }
+            });
+        }
+
+        // Setup clip interaction
+        function setupClipInteraction(clip) {
+            const handle = clip.querySelector('.clip-handle');
+            let isResizing = false;
+            
+            clip.setAttribute('draggable', 'true');
+            
+            clip.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', clip.id);
+                clip.style.opacity = '0.5';
+            });
+            
+            clip.addEventListener('dragend', () => {
+                clip.style.opacity = '1';
+            });
+            
+            clip.addEventListener('mousedown', (e) => {
+                if (e.target === handle) {
+                    isResizing = true;
+                } else {
+                    isResizing = false;
+                }
+                
+                const startX = e.clientX;
+                const startWidth = clip.offsetWidth;
+                const startLeft = clip.offsetLeft;
+                
+                function onMouseMove(e) {
+                    if (isResizing) {
+                        const newWidth = Math.max(50, startWidth + (e.clientX - startX));
+                        clip.style.width = `${newWidth}px`;
+                    } else {
+                        const newLeft = startLeft + (e.clientX - startX);
+                        const parentWidth = clip.parentElement.offsetWidth;
+                        if (newLeft >= 0 && newLeft + clip.offsetWidth <= parentWidth) {
+                            clip.style.left = `${newLeft}px`;
+                        }
+                    }
+                }
+                
+                function onMouseUp() {
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                }
+                
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            });
+        }
+
+        // Setup timeline playhead
+        function setupTimelinePlayhead() {
+            const timeRuler = document.querySelector('.time-ruler');
+            let isScrubbing = false;
+            
+            timeRuler.addEventListener('mousedown', (e) => {
+                isScrubbing = true;
+                updatePlayheadPosition(e);
+            });
+            
+            document.addEventListener('mousemove', (e) => {
+                if (isScrubbing) {
+                    updatePlayheadPosition(e);
+                }
+            });
+            
+            document.addEventListener('mouseup', () => {
+                isScrubbing = false;
+            });
+            
+            timeRuler.addEventListener('click', (e) => {
+                updatePlayheadPosition(e);
+            });
+        }
+
+        function updatePlayheadPosition(e) {
+            const timeRuler = document.querySelector('.time-ruler');
+            const rect = timeRuler.getBoundingClientRect();
+            const position = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            
+            playhead.style.left = `${position * 100}%`;
+            progressFill.style.width = `${position * 100}%`;
+            
+            const minutes = Math.floor(position * 3);
+            const seconds = Math.floor((position * 180) % 60);
+            playerTime.textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')} / 03:00`;
+                
+            videoPreview.currentTime = (videoPreview.duration || 180) * position;
+        }
+
+        // Simulate playback
+        function simulatePlayback() {
+            if (!isPlaying) return;
+            
+            const playheadPosition = parseFloat(playhead.style.left) || 0;
+            const newPosition = Math.min(100, playheadPosition + 0.1);
+            
+            playhead.style.left = `${newPosition}%`;
+            progressFill.style.width = `${newPosition}%`;
+            
+            const totalSeconds = 180;
+            const currentSeconds = (newPosition / 100) * totalSeconds;
+            const minutes = Math.floor(currentSeconds / 60);
+            const seconds = Math.floor(currentSeconds % 60);
+            playerTime.textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')} / 03:00`;
+            
+            if (newPosition < 100) {
+                setTimeout(simulatePlayback, 20);
+            } else {
+                isPlaying = false;
+                timelinePlayBtn.querySelector('i').className = 'fas fa-play';
+            }
+        }
+
+        // Add video to timeline
+        function addVideoToTimeline(filename) {
+            const videoTrack = document.querySelector('.video-track .track-content');
+            const existingClip = videoTrack.querySelector('.video-clip');
+            
+            if (existingClip) {
+                existingClip.querySelector('span').textContent = filename;
+                showNotification(`${translations[currentLang].videoAdded} ${filename}`);
+            } else {
+                const clip = document.createElement('div');
+                clip.className = 'clip video-clip';
+                clip.innerHTML = `
+                    <div class="clip-handle"></div>
+                    <span>${filename}</span>
+                `;
+                clip.style.width = '70%';
+                clip.style.left = '15%';
+                
+                videoTrack.appendChild(clip);
+                setupClipInteraction(clip);
+                showNotification(`${translations[currentLang].videoAdded} ${filename}`);
+            }
+        }
+
+        // Add text to timeline
+        function addTextToTimeline(text) {
+            const textTrack = document.querySelector('.text-track .track-content');
+            const clip = document.createElement('div');
+            clip.className = 'clip text-clip';
+            clip.innerHTML = `
+                <div class="clip-handle"></div>
+                <span>${text}</span>
+            `;
+            clip.style.width = '30%';
+            clip.style.left = '35%';
+            
+            textTrack.appendChild(clip);
+            setupClipInteraction(clip);
+            showNotification(`${translations[currentLang].textAdded} "${text}"`);
+        }
+
+        // Auto-sync beats to scenes
+        function autoSyncBeatsToScenes() {
+            showNotification(translations[currentLang].autoSyncStart);
+            
+            setTimeout(() => {
+                const audioTrack = document.querySelector('.audio-track .track-content');
+                for (let i = 0; i < 8; i++) {
+                    const marker = document.createElement('div');
+                    marker.style.cssText = `
+                        position: absolute;
+                        left: ${10 + i * 10}%;
+                        top: 0;
+                        width: 2px;
+                        height: 100%;
+                        background: #00d2ff;
+                        z-index: 1;
+                    `;
+                    audioTrack.appendChild(marker);
+                }
+                
+                showNotification(translations[currentLang].autoSyncComplete);
+            }, 1500);
+        }
+
+        // Show export modal
+        function showExportModal(quality) {
+            isExporting = true;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h2 style="color: #00d2ff; margin-bottom: 20px;">
+                        <i class="fas fa-video"></i> ${translations[currentLang].exportTitle}
+                    </h2>
+                    <p style="margin-bottom: 20px; color: #aaa;">
+                        ${translations[currentLang].exporting}${quality}p ${translations[currentLang].quality}...
+                    </p>
+                    <div style="background: rgba(0, 0, 0, 0.3); border-radius: 10px; padding: 20px; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>${translations[currentLang].resolution}</span>
+                            <span>${quality}p</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>${translations[currentLang].duration}</span>
+                            <span>03:00</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>${translations[currentLang].audioTrack}</span>
+                            <span>${currentTrack ? currentTrack.title[currentLang] : 'Yoga Theme'}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>${translations[currentLang].watermark}</span>
+                            <span>${quality === '720' ? translations[currentLang].yesFree : translations[currentLang].no}</span>
+                        </div>
+                    </div>
+                    <div id="exportProgress" style="height: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 5px; overflow: hidden; margin-bottom: 20px;">
+                        <div id="progressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #00d2ff, #3a7bd5); transition: width 0.3s ease;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                        <button id="cancelExport" style="padding: 10px 20px; background: rgba(255, 255, 255, 0.1); border: none; border-radius: 5px; color: white; cursor: pointer;">
+                            ${translations[currentLang].cancel}
+                        </button>
+                        <button id="startExport" style="padding: 10px 20px; background: linear-gradient(45deg, #00d2ff, #3a7bd5); border: none; border-radius: 5px; color: white; cursor: pointer;">
+                            ${translations[currentLang].startExport}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            modal.querySelector('#startExport').addEventListener('click', () => {
+                modal.querySelector('#startExport').disabled = true;
+                modal.querySelector('#startExport').textContent = translations[currentLang].exportingText;
+                simulateExport(modal);
+            });
+            
+            modal.querySelector('#cancelExport').addEventListener('click', () => {
+                document.body.removeChild(modal);
+                isExporting = false;
+            });
+            
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                    isExporting = false;
+                }
+            });
+        }
+
+        // Simulate export process
+        function simulateExport(modal) {
+            const progressBar = modal.querySelector('#progressBar');
+            let progress = 0;
+            
+            const interval = setInterval(() => {
+                progress += Math.random() * 10;
+                if (progress > 100) progress = 100;
+                progressBar.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        modal.innerHTML = `
+                            <div class="modal-content" style="text-align: center;">
+                                <div style="font-size: 48px; color: #00d2ff; margin-bottom: 20px;">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <h2 style="color: #00d2ff; margin-bottom: 10px;">${translations[currentLang].exportCompleteTitle}</h2>
+                                <p style="margin-bottom: 20px; color: #aaa;">
+                                    ${translations[currentLang].exportCompleteText}
+                                </p>
+                                <button id="downloadBtn" style="padding: 12px 30px; background: linear-gradient(45deg, #00d2ff, #3a7bd5); border: none; border-radius: 25px; color: white; cursor: pointer; font-size: 16px; margin-bottom: 10px;">
+                                    <i class="fas fa-download"></i> ${translations[currentLang].downloadVideo}
+                                </button>
+                                <button id="closeModal" style="padding: 10px 20px; background: none; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 5px; color: white; cursor: pointer;">
+                                    ${translations[currentLang].close}
+                                </button>
+                            </div>
+                        `;
+                        
+                        modal.querySelector('#downloadBtn').addEventListener('click', () => {
+                            showNotification(translations[currentLang].downloadStarted);
+                            setTimeout(() => {
+                                document.body.removeChild(modal);
+                                isExporting = false;
+                            }, 1000);
+                        });
+                        
+                        modal.querySelector('#closeModal').addEventListener('click', () => {
+                            document.body.removeChild(modal);
+                            isExporting = false;
+                        });
+                    }, 500);
+                }
+            }, 300);
+        }
+
+        // Zoom timeline
+        function zoomTimeline(factor) {
+            const clips = document.querySelectorAll('.clip');
+            clips.forEach(clip => {
+                const currentWidth = parseFloat(clip.style.width) || 100;
+                const newWidth = currentWidth * factor;
+                if (newWidth >= 20 && newWidth <= 200) {
+                    clip.style.width = `${newWidth}%`;
+                }
+            });
+        }
+
+        // Initialize with demo content
+        setTimeout(() => {
+            addVideoToTimeline(translations[currentLang].yourVideo);
+            addTextToTimeline(translations[currentLang].yogaSession);
+        }, 100);
+    </script>
+</body>
+</html>
